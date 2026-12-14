@@ -792,7 +792,7 @@ async function makeInvoicePdfBlob(b){
   doc.text('INVOICE',left+1,y+43);
   y+=47;
  }
- function pageHeader(){y=9;drawHeader();doc.setTextColor(...ink)}
+ function pageHeader(){y=9;drawHeader();doc.setTextColor(...ink);doc.setDrawColor(...navy);doc.setLineWidth(.55);doc.rect(2,2,206,293,'S')}
  function ensure(h){if(y+h>bottom){doc.addPage();pageHeader();return true}return false}
  pageHeader();
  // Invoice/customer block: two fixed-width columns with wrapped values and aligned labels.
