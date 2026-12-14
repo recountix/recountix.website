@@ -561,7 +561,8 @@ async function loadCloud(){
  if(error){alert('Could not load cloud invoices: '+error.message);return}
  const local=JSON.parse(localStorage.getItem('billing_bills')||'[]');
  const map=new Map();[...(data||[]).map(r=>({...r.invoice_data,id:r.id})),...local].forEach(b=>{if(b&&b.id)map.set(b.id,b)});
- bills=[...map.values()];
+ const cloudDeleted=new Map((data||[]).map(r=>[r.id,r.invoice_data?.deleted_at||null]));
+ bills=[...map.values()].map(b=>cloudDeleted.has(b.id)?({...b,deleted_at:cloudDeleted.get(b.id)||null}):b);
  localStorage.setItem('billing_bills',JSON.stringify(bills));
  const knownYears=createdFinancialYears();
  bills.forEach(b=>{if(b.date){const year=fy(b.date);if(!knownYears.includes(year))knownYears.push(year)}});
