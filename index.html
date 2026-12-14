@@ -477,6 +477,9 @@ body.auth-dark .login-shell{background:radial-gradient(circle at 12% 8%,#143d59 
 body.auth-dark .login-mark{background:linear-gradient(145deg,#214d6a,#183e58);color:#9ddcff;border-color:#315d78}
 body.auth-dark .login-title,body.auth-dark .login-heading h1{color:#e2f7ec}
 @media(prefers-reduced-motion:reduce){.login-shell:before,.login-shell:after,.login-card{animation:none!important}}
+
+/* Compact invoice input boxes and item columns */
+#bill .scroll table{width:100%;table-layout:fixed}#bill .scroll th,#bill .scroll td{padding:4px 5px;font-size:11px}#bill .scroll input{min-width:0;width:100%;padding:6px 5px;font-size:12px}#bill .scroll th:nth-child(1){width:34px}#bill .scroll th:nth-child(2){width:24%}#bill .scroll th:nth-child(3),#bill .scroll th:nth-child(4){width:75px}#bill .scroll th:nth-child(5){width:85px}#bill .scroll th:nth-child(6),#bill .scroll th:nth-child(7){width:105px}#bill .scroll th:last-child{width:38px}
 </style></head><body class="auth-page"><div id="bubbleBackground" aria-hidden="true"><span style="--x:4%;--size:42px;--duration:19s;--delay:-3s;--drift:28px"></span><span style="--x:16%;--size:19px;--duration:15s;--delay:-11s;--drift:-24px"></span><span style="--x:29%;--size:66px;--duration:24s;--delay:-8s;--drift:35px"></span><span style="--x:43%;--size:28px;--duration:17s;--delay:-5s;--drift:-18px"></span><span style="--x:57%;--size:52px;--duration:22s;--delay:-14s;--drift:22px"></span><span style="--x:70%;--size:24px;--duration:16s;--delay:-2s;--drift:-30px"></span><span style="--x:82%;--size:74px;--duration:26s;--delay:-17s;--drift:26px"></span><span style="--x:94%;--size:34px;--duration:18s;--delay:-9s;--drift:-20px"></span></div>
 <header id="appHeader"><button id="menuToggle" type="button" onclick="toggleSidebar()" aria-label="Open navigation">☰</button><div><div class="top-shop-identity"><div id="topShopLogo" class="top-shop-logo"><span>KC</span></div><div class="top-shop-name"><b id="brand">Computer Shop Billing CRM</b><small>Shop Billing & Management</small></div></div><div class="note" style="color:#d7deee">Non-GST Estimate / Cash Memo · No stock or cash drawer</div></div></header>
 <section id="authPanel" class="login-shell">
@@ -504,8 +507,8 @@ body.auth-dark .login-title,body.auth-dark .login-heading h1{color:#e2f7ec}
 </section><div id="appShell" class="hidden"><main><nav class="tabs" id="sideNavigation" aria-label="Main navigation"><div class="sidebar-brand"><div class="sidebar-brand-mark">KC</div><div><strong>Workspace</strong><small>Manage your business</small></div></div><div class="sidebar-caption">MENU</div><button id="btab" class="nav-link active" aria-current="page" onclick="tab('bill')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h10a2 2 0 0 1 2 2v14l-2.5-1.6L14 20l-2-1.8L9.5 20 7 18.2 5 20V5.8a2 2 0 0 1 2-2Z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h3"/></svg></span><span class="nav-label">New Bill</span><span class="nav-arrow">›</span></button><button id="htab" class="nav-link" onclick="tab('history')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.4-5.9L3.5 8.5"/><path d="M3.5 4.5v4h4M12 7v5l3.5 2"/></svg></span><span class="nav-label">Invoice History</span><span class="nav-arrow">›</span></button><button id="ctab" class="nav-link" onclick="tab('customers')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 11a3 3 0 0 0 0-6M17 14.5h1a3 3 0 0 1 3 3V20"/></svg></span><span class="nav-label">Customers</span><span class="nav-arrow">›</span></button><button id="stab" class="nav-link" onclick="tab('settings')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 13.5 1.1.8-1.1 1.9-1.3-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.4h-2.2l-.3-1.4a7.8 7.8 0 0 1-1.8 0l-.7 1.2-2-.9.3-1.4a7.8 7.8 0 0 1-1.3-1.3l-1.4.3-.9-2 1.2-.7a7.8 7.8 0 0 1 0-1.8l-1.2-.7.9-2 1.4.3a7.8 7.8 0 0 1 1.3-1.3l-.3-1.4 2-.9.7 1.2a7.8 7.8 0 0 1 1.8 0l.3-1.4h2.2l.2 1.4a7.8 7.8 0 0 1 1.7 1l1.3-.5 1.1 1.9-1.1.8a7.8 7.8 0 0 1 0 1.8Z"/></svg></span><span class="nav-label">Shop Settings</span><span class="nav-arrow">›</span></button><button id="securitytab" class="nav-link" onclick="tab('security')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="nav-label">Change Password</span><span class="nav-arrow">›</span></button><button id="userstab" class="nav-link hidden" onclick="tab('users')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 11a3 3 0 1 0 0-6M17 14.5h1a3 3 0 0 1 3 3V20"/></svg></span><span class="nav-label">User Management</span><span class="nav-arrow">›</span></button><button type="button" class="nav-link logout-link" onclick="signOut()" style="margin-top:10px;color:#b42318"><span class="nav-icon">↪</span><span class="nav-label">Logout</span></button><div class="sidebar-footer"><span class="sidebar-status-dot"></span><span>Secure workspace</span></div></nav>
 <section id="bill">
 <div class="panel"><h3>Bill details</h3><div class="grid">
-<div class="field"><label>Invoice No. (Manual)</label><input id="no" type="text" inputmode="text" placeholder="e.g. K-411" autocomplete="off"></div><div class="field"><label>Date</label><input id="date" type="date" onchange="syncFYFromDate()"></div><div class="field"><label>Type</label><select id="type"><option>Cash Memo</option><option>Estimate</option></select></div><div class="field"><label>Customer name</label><input id="cust"></div><div class="field"><label>Mobile</label><input id="phone"></div><div class="field wide"><label>Address</label><input id="address"></div></div></div>
-<div class="panel"><h3>Manual items</h3><div class="scroll"><table><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate ₹</th><th>Amount ₹</th><th>Serial Number</th><th>Warranty</th><th></th></tr></thead><tbody id="items"></tbody></table></div><div class="actions"><button class="secondary" onclick="add()">+ Add item</button></div><div class="total">Subtotal: <span id="subTotal">₹0.00</span><br>Discount: <span id="discountView">₹0.00</span><br><strong>Grand Total: <span id="sum">₹0.00</span></strong></div><div class="grid invoice-extra"><div class="field"><label>Discount (%)</label><input id="discountPercent" type="number" min="0" max="100" step="0.01" value="0" oninput="calc()"></div><div class="field"><label>Payment Received (₹)</label><input id="received" type="number" min="0" step="0.01" value="0" oninput="calc()"></div><div class="field"><label>Balance Due (₹)</label><input id="balanceDue" readonly value="₹0.00"></div></div><p class="note">Non-GST invoice. Discount is calculated as a percentage of the subtotal.</p><div class="field"><label>Amount in Words (Auto)</label><input id="words" readonly placeholder="Automatically generated from Grand Total"></div></div>
+<div class="field"><label>Invoice No. (Auto / Manual)</label><input id="no" type="text" inputmode="text" placeholder="K-400" autocomplete="off"></div><div class="field"><label>Date</label><input id="date" type="date" onchange="syncFYFromDate()"></div><div class="field"><label>Type</label><select id="type"><option>Cash Memo</option><option>Estimate</option></select></div><div class="field"><label>Customer name</label><input id="cust"></div><div class="field"><label>Mobile</label><input id="phone"></div><div class="field wide"><label>Address</label><input id="address"></div></div></div>
+<div class="panel"><h3>Manual items</h3><div class="scroll"><table><thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate ₹</th><th>Amount ₹</th><th>Serial Number</th><th>Warranty</th><th></th></tr></thead><tbody id="items"></tbody></table></div><div class="actions"><button class="secondary" onclick="add()">+ Add item</button></div><div class="total">Subtotal: <span id="subTotal">₹0.00</span><br>Discount: <span id="discountView">₹0.00</span><br><strong>Grand Total: <span id="sum">₹0.00</span></strong></div><div class="grid invoice-extra"><div class="field"><label>Discount Amount (₹)</label><input id="discountAmount" type="number" min="0" step="0.01" value="0" oninput="calc()"></div><div class="field"><label>Payment Received (₹)</label><input id="received" type="number" min="0" step="0.01" value="0" oninput="calc()"></div><div class="field"><label>Balance Due (₹)</label><input id="balanceDue" readonly value="₹0.00"></div></div><p class="note">Non-GST invoice. Enter discount as a manual amount.</p><div class="field"><label>Amount in Words (Auto)</label><input id="words" readonly placeholder="Automatically generated from Grand Total"></div></div>
 <div class="panel"><div class="grid"><div class="field wide"><label>Notes</label><textarea id="memo"></textarea></div><div class="field wide"><label>Terms & Conditions</label><textarea id="terms"></textarea></div></div><div class="actions"><button onclick="save()">Save bill</button><button class="secondary" onclick="printBill()">Print / Save PDF (A4)</button><button class="secondary" onclick="fresh()">New / Clear</button></div><p class="note">Saved in this browser. Export a backup from History.</p></div></section>
 <section id="history" class="hidden"><div class="panel"><h3>Invoice History</h3><div class="grid"><div class="field"><label>Financial Year (Apr–Mar)</label><select id="fy" onchange="render()"></select></div><div class="field"><label>From date</label><input id="from" type="date" onchange="render()"></div><div class="field"><label>To date</label><input id="to" type="date" onchange="render()"></div><div class="field"><label>Customer / mobile</label><input id="search" oninput="render()"></div></div><div class="actions"><button class="secondary" onclick="clearF()">Clear filters</button><button class="secondary" onclick="backup()">Export JSON backup</button><button class="secondary" onclick="document.getElementById('file').click()">Import backup</button><input class="hidden" id="file" type="file" accept="application/json" onchange="restore(event)"></div><div class="scroll"><table><thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Type</th><th>Total</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p id="summary" class="note"></p></div></section>
 <section id="customers" class="hidden"><div class="panel"><h3>Customer Management</h3><p class="note">Customer profiles are automatically created from your saved invoices.</p><div class="grid"><div class="field wide"><label>Search customer (name / mobile)</label><input id="customerSearch" placeholder="Search customers…" oninput="renderCustomers()"></div></div><div class="scroll"><table><thead><tr><th>Customer</th><th>Mobile</th><th>Total Bills</th><th>Total Purchase</th><th>Last Purchase</th><th>Action</th></tr></thead><tbody id="customerRows"></tbody></table></div><p id="customerSummary" class="note"></p></div><div id="customerDetail" class="panel hidden"></div></section>
@@ -663,7 +666,7 @@ function syncFYFromDate(){const date=$('date');if(!date||!date.value)return;if(f
 function updateFYCreateControl(){const button=$('createFYButton'),hint=$('fyCreateHint');if(!button)return;const d=new Date(),allowed=d.getMonth()===3&&d.getDate()===1,current=fy(today()),exists=createdFinancialYears().includes(current);button.disabled=!allowed||exists;button.title=allowed?'Create '+current:'Available only on 01/04';if(hint)hint.textContent=exists?'Current Financial Year '+current+' is already created.':allowed?'Today is 01/04. You can create '+current+'.':'New Financial Year can be created only on 01/04 using this device date.'}
 function createNewFY(){const d=new Date();if(d.getMonth()!==3||d.getDate()!==1){alert('New Financial Year can be created only when this device date is 01/04.');updateFYCreateControl();return}const next=fy(today()),years=createdFinancialYears();if(years.includes(next)){alert('Financial Year '+next+' already exists.');updateFYCreateControl();return}years.push(next);saveCreatedFinancialYears(years);initFY();setActiveFY(next);updateFYCreateControl();alert('Financial Year '+next+' created successfully.')}
 
-function nextNo(){const nums=bills.filter(b=>fy(b.date)===activeFY).map(b=>{const m=String(b.no||'').match(/(\\d+)$/);return m?Number(m[1]):0});return 'K-'+String(Math.max(410,...nums)+1)}
+function nextNo(){const nums=bills.filter(b=>fy(b.date)===activeFY).map(b=>{const m=String(b.no||'').match(/(\\d+)$/);return m?Number(m[1]):0});return 'K-'+String(Math.max(399,...nums)+1)}
 function isAdminUser(){return String(currentUser?.email||'').toLowerCase()==='crazymade558@gmail.com'}
 async function changeOwnPassword(){
  const current=$('currentAccountPassword').value,next=$('newAccountPassword').value,confirmNext=$('confirmAccountPassword').value,msg=$('passwordChangeMessage');
@@ -757,8 +760,8 @@ async function makeInvoicePdfBlob(b){
  const doc=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});
  const pageW=210,left=12,right=198,width=186,bottom=283;
  const subtotal=(b.items||[]).reduce((sum,it)=>sum+(Number(it.qty)||0)*(Number(it.rate)||0),0);
- const pct=Number.isFinite(Number(b.discountPercent))?Number(b.discountPercent):(subtotal>0?(Number(b.discount)||0)/subtotal*100:0);
- const totals=nonGstTotals(subtotal,pct,b.received);
+ const discount=Number.isFinite(Number(b.discountAmount))?Number(b.discountAmount):(Number(b.discount)||0);
+ const totals=nonGstTotals(subtotal,discount,b.received);
  const navy=[5,35,83],blue=[0,158,221],pale=[210,239,252],ink=[12,32,70],lineColor=[112,148,179];
  let y=9;
  const safe=v=>pdfSafe(v==null?'':v);
@@ -856,7 +859,7 @@ async function makeInvoicePdfBlob(b){
  // Totals summary (payment details are omitted from the printed invoice).
  ensure(44);
  const totX=left+5,totW=right-totX;
- const sumRows=[['Subtotal',totals.subtotal],['Discount',totals.discount],['CGST',0],['SGST',0]];
+ const sumRows=[['Subtotal',totals.subtotal],['Discount',totals.discount]];
  doc.setFont('helvetica','bold');doc.setFontSize(8.5);
  sumRows.forEach((r,i)=>{fill(totX+39,y+i*7,totW-39,6.2,pale);doc.setTextColor(...ink);text(r[0]+':',totX,y+i*7+4.7,8.5);text((Number(r[1])||0).toFixed(2),right-2,y+i*7+4.7,8.5,{align:'right'})});
  roundFill(totX-2,y+29,totW+2,8,1,blue);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');text('Grand Total (Rs.):',totX+1,y+34.5,9);text((Number(totals.total)||0).toFixed(2),right-2,y+34.5,9,{align:'right'});
@@ -889,12 +892,11 @@ async function shareBillWhatsApp(id){
 
 
 /* Non-GST billing with percentage discount and FY in settings */
-function nonGstTotals(subtotal,percent,received){
- const p=Math.min(100,Math.max(0,Number(percent)||0));
- const discount=Math.round(subtotal*p)/100;
+function nonGstTotals(subtotal,discountAmount,received){
+ const discount=Math.min(Math.max(0,Number(subtotal)||0),Math.max(0,Number(discountAmount)||0));
  const total=Math.max(0,Math.round((subtotal-discount)*100)/100);
  const paid=Math.max(0,Number(received)||0);
- return {subtotal,discountPercent:p,discount,total,received:paid,balance:Math.max(0,Math.round((total-paid)*100)/100),taxMode:'none',gst:0,rate:0};
+ return {subtotal,discountAmount:discount,discount,total,received:paid,balance:Math.max(0,Math.round((total-paid)*100)/100),taxMode:'none',gst:0,rate:0};
 }
 function amountInWordsIndian(value){
  const n=Math.round((Number(value)||0)*100)/100;
@@ -926,9 +928,9 @@ const baseCalc=calcOriginal;
 function calc(){
  baseCalc();
  const subtotal=lines().reduce((a,x)=>a+x.qty*x.rate,0);
- const t=nonGstTotals(subtotal,$('discountPercent')?.value,$('received')?.value);
+ const t=nonGstTotals(subtotal,$('discountAmount')?.value,$('received')?.value);
  if($('subTotal'))$('subTotal').textContent=cash(t.subtotal);
- if($('discountView'))$('discountView').textContent=cash(t.discount)+' ('+t.discountPercent+'%)';
+ if($('discountView'))$('discountView').textContent=cash(t.discount);
  $('sum').textContent=cash(t.total);
  if($('balanceDue'))$('balanceDue').value=cash(t.balance);
  if($('words'))$('words').value=amountInWordsIndian(t.total);
@@ -936,10 +938,10 @@ function calc(){
 const baseBillObj=billObjOriginal;
 function billObj(){
  const b=baseBillObj(),subtotal=b.items.reduce((a,x)=>a+x.qty*x.rate,0);
- return {...b,...nonGstTotals(subtotal,$('discountPercent')?.value,$('received')?.value)};
+ return {...b,...nonGstTotals(subtotal,$('discountAmount')?.value,$('received')?.value)};
 }
 const baseFresh=freshOriginal;
-function fresh(){baseFresh();$('discountPercent').value='0';$('received').value='0';updateFYDateBounds();calc()}
+function fresh(){baseFresh();$('discountAmount').value='0';$('received').value='0';updateFYDateBounds();calc()}
 const baseOpenBill=openBillOriginal;
 function openBill(id){
  if(!hasPermission('edit_invoice')&&!hasPermission('view_payments_reports')){alert('You do not have permission to open invoices.');return}
@@ -948,9 +950,8 @@ function openBill(id){
  baseOpenBill(id);
  if($('settingsFY'))$('settingsFY').value=activeFY;
  const subtotal=(b.items||[]).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.rate)||0),0);
- let percent=Number(b.discountPercent);
- if(!Number.isFinite(percent))percent=subtotal>0?((Number(b.discount)||0)/subtotal*100):0;
- $('discountPercent').value=Math.min(100,Math.max(0,percent));
+ const oldDiscount=Number.isFinite(Number(b.discountAmount))?Number(b.discountAmount):(Number(b.discount)||0);
+ $('discountAmount').value=Math.max(0,Math.min(subtotal,oldDiscount));
  $('received').value=Number(b.received)||0;
  calc();
 }
@@ -958,12 +959,14 @@ const baseRenderInvoice=renderInvoiceOriginal;
 function renderInvoice(b){
  baseRenderInvoice(b);
  const subtotal=(b.items||[]).reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.rate)||0),0);
- const percent=Number.isFinite(Number(b.discountPercent))?Number(b.discountPercent):(subtotal>0?(Number(b.discount)||0)/subtotal*100:0);
- const t=nonGstTotals(subtotal,percent,b.received);
+ const discount=Number.isFinite(Number(b.discountAmount))?Number(b.discountAmount):(Number(b.discount)||0);
+ const t=nonGstTotals(subtotal,discount,b.received);
  const pill=$('print').querySelector('.memo-pill small');
  if(pill)pill.textContent='Non-GST Invoice';
+ const itemTable=$('print').querySelector('table');
+ if(itemTable){const itemRows=(b.items||[]).map((it,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(it.desc||'')+(it.serial?'<br><small>Serial: '+esc(it.serial)+'</small>':'')+'</td><td style="text-align:center">'+esc(it.warranty||'—')+'</td><td style="text-align:right">'+cash(it.rate)+'</td><td style="text-align:center">'+(Number(it.qty)||0)+'</td><td style="text-align:right">'+cash((Number(it.qty)||0)*(Number(it.rate)||0))+'</td></tr>').join('');itemTable.innerHTML='<thead><tr><th>Sr.</th><th>Description of Goods</th><th>Warranty</th><th>Rate (₹)</th><th>Qty</th><th>Amount (₹)</th></tr></thead><tbody>'+itemRows+'</tbody>'}
  const totals=$('print').querySelector('.totals tbody');
- if(totals)totals.innerHTML='<tr><td>Sub Total:</td><td>'+cash(t.subtotal)+'</td></tr><tr><td>Discount ('+t.discountPercent+'%):</td><td>− '+cash(t.discount)+'</td></tr><tr class="grand"><td>Grand Total:</td><td>'+cash(t.total)+'</td></tr>';
+ if(totals)totals.innerHTML='<tr><td>Sub Total:</td><td>'+cash(t.subtotal)+'</td></tr><tr><td>Discount:</td><td>− '+cash(t.discount)+'</td></tr><tr class="grand"><td>Grand Total:</td><td>'+cash(t.total)+'</td></tr>';
 }
 function initFY(){
  let set=new Set([fy(today()),activeFY,...bills.map(b=>fy(b.date))]),y=+fy(today()).slice(0,4);
