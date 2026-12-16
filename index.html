@@ -839,6 +839,7 @@ async function makeInvoicePdfBlob(b){
   cols.forEach((cw,i)=>{doc.text(headers[i],x+cw/2,y+6.5,{align:'center'});if(i>0)line(x,y,x,y+10,[255,255,255],.25);x+=cw});
   y+=10;
  }
+ const itemTableTop=y;
  drawTableHeader();
  (b.items||[]).forEach((it,index)=>{
   const desc=String(it.desc||'-');
@@ -848,7 +849,7 @@ async function makeInvoicePdfBlob(b){
   const rowH=Math.max(16,descLines.length*3.8+serialLines.length*3.1+5);
   if(ensure(rowH))drawTableHeader();
   const bg=index%2===0?[255,255,255]:pale;fill(left,y,width,rowH,bg);
-  let x=left;cols.forEach(cw=>{stroke(x,y,cw,rowH);x+=cw});
+  let x=left;line(left,y,left,y+rowH,lineColor,.25);cols.forEach(cw=>{x+=cw;line(x,y,x,y+rowH,lineColor,.25)});
   doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.text(String(index+1),left+cols[0]/2,y+rowH/2+1.2,{align:'center'});
   const dx=left+cols[0]+2.5;doc.setFont('helvetica','bold');doc.setFontSize(7.7);doc.text(descLines,dx,y+4,{lineHeightFactor:1.0});
   if(serialLines.length){doc.setFont('helvetica','normal');doc.setFontSize(6.6);doc.text(serialLines,dx+1.5,y+4+descLines.length*3.5,{lineHeightFactor:1.0})}
@@ -858,6 +859,8 @@ async function makeInvoicePdfBlob(b){
   doc.setFont('helvetica','bold');text(((Number(it.qty)||0)*(Number(it.rate)||0)).toFixed(2),amountX+cols[4]-2,y+rowH/2+1.2,7.8,{align:'right'});
   y+=rowH;
  });
+ // One outer border around the complete item-details table; no horizontal row dividers.
+ doc.setDrawColor(...lineColor);doc.setLineWidth(.3);doc.rect(left,itemTableTop,width,y-itemTableTop,'S');
  y+=6;
  // Totals summary (payment details are omitted from the printed invoice).
  ensure(44);
