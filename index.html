@@ -799,25 +799,25 @@ async function makeInvoicePdfBlob(b){
  function ensure(h){if(y+h>bottom){doc.addPage();pageHeader();return true}return false}
  pageHeader();
  // Customer / invoice information block, inspired by the supplied reference.
- const metaY=y,metaH=25,splitX=left+118;
+ const metaY=y,metaH=20,splitX=left+118;
  doc.setDrawColor(...lineColor);doc.setLineWidth(.35);doc.rect(left,metaY,width,metaH,'S');line(splitX,metaY,splitX,metaY+metaH,lineColor,.35);
  doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(8.5);
- text('M/s.:',left+3,metaY+5,8.5);
+ text('M/s.:',left+3,metaY+4,8.5);
  doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9);
  const customerName=doc.splitTextToSize(safe(b.cust||'Customer'),105);
- doc.text(customerName.slice(0,2),left+22,metaY+5,{lineHeightFactor:1.0});
+ doc.text(customerName.slice(0,2),left+22,metaY+4,{lineHeightFactor:1.0});
  doc.setFont('helvetica','bold');doc.setFontSize(7.8);doc.setTextColor(...navy);
- text('Address:',left+3,metaY+12,7.8);
+ text('Address:',left+3,metaY+10,7.8);
  doc.setFont('helvetica','normal');doc.setTextColor(...ink);
  const addrLines=doc.splitTextToSize(safe(b.address||'-'),103);
- doc.text(addrLines.slice(0,2),left+22,metaY+12,{lineHeightFactor:1.0});
- doc.setFont('helvetica','bold');text('Mobile:',left+3,metaY+20,7.8);
- doc.setFont('helvetica','normal');text(b.phone||'-',left+22,metaY+20,7.8);
+ doc.text(addrLines.slice(0,2),left+22,metaY+10,{lineHeightFactor:1.0});
+ doc.setFont('helvetica','bold');text('Mobile:',left+3,metaY+16,7.8);
+ doc.setFont('helvetica','normal');text(b.phone||'-',left+22,metaY+16,7.8);
  doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.setFontSize(8.5);
- text('Invoice No.:',splitX+3,metaY+7,8.5);
- doc.setFont('helvetica','normal');doc.setTextColor(...ink);text(b.no||'-',splitX+38,metaY+7,8.5);
- doc.setFont('helvetica','bold');doc.setTextColor(...navy);text('Date:',splitX+3,metaY+17,8.5);
- doc.setFont('helvetica','normal');doc.setTextColor(...ink);text(formatDateDMY(b.date)||'-',splitX+38,metaY+17,8.5);
+ text('Invoice No.:',splitX+3,metaY+5,8.5);
+ doc.setFont('helvetica','normal');doc.setTextColor(...ink);text(b.no||'-',splitX+38,metaY+5,8.5);
+ doc.setFont('helvetica','bold');doc.setTextColor(...navy);text('Date:',splitX+3,metaY+14,8.5);
+ doc.setFont('helvetica','normal');doc.setTextColor(...ink);text(formatDateDMY(b.date)||'-',splitX+38,metaY+14,8.5);
  y=metaY+metaH+5;
  // Large item-details table: clean vertical dividers and a single outer outline.
  const cols=[12,100,24,30,28],headers=['Sr. No.','Product Name','Quantity','Rate (Rs.)','Amount (Rs.)'];
@@ -826,7 +826,7 @@ async function makeInvoicePdfBlob(b){
   const d=doc.splitTextToSize(safe(it.desc||'-'),cols[1]-5);
   const sn=String(it.serial||'').trim();
   const sl=sn?doc.splitTextToSize(safe(sn.replace(/[;,]\\s*/g,', ')),cols[1]-7):[];
-  return Math.max(9,d.length*3.5+sl.length*2.8+2.5);
+  return Math.max(6,d.length*3.5+(sn?3.2:0)+1.5);
  });
  const naturalTotal=naturalHeights.reduce((a,v)=>a+v,0);
  const bodyH=Math.max(18,naturalTotal+2);
@@ -846,16 +846,16 @@ async function makeInvoicePdfBlob(b){
   const desc=doc.splitTextToSize(safe(it.desc||'-'),cols[1]-5);
   const serial=String(it.serial||'').trim();
   doc.setFont('helvetica','bold');doc.setFontSize(8);
-  doc.text(String(index+1),left+cols[0]/2,top+5,{align:'center'});
+  doc.text(String(index+1),left+cols[0]/2,top+3.8,{align:'center'});
   const dx=left+cols[0]+3;
   doc.setFont('helvetica','normal');doc.setFontSize(8);
-  doc.text(desc.slice(0,3),dx,top+5,{lineHeightFactor:1.0});
-  if(serial){doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('SN: '+safe(serial),dx,top+5+Math.min(3,desc.length)*3.5,{maxWidth:cols[1]-7})}
+  doc.text(desc.slice(0,3),dx,top+3.8,{lineHeightFactor:1.0});
+  if(serial){doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('SN: '+safe(serial),dx,top+3.8+Math.min(3,desc.length)*3.5,{maxWidth:cols[1]-7})}
   const qx=left+cols[0]+cols[1],rateX=qx+cols[2],amountX=rateX+cols[3];
   doc.setFont('helvetica','normal');doc.setFontSize(8);
-  text((Number(it.qty)||0)+' pc',qx+cols[2]/2,top+5,8,{align:'center'});
-  text((Number(it.rate)||0).toFixed(2),rateX+cols[3]/2,top+5,8,{align:'center'});
-  doc.setFont('helvetica','bold');text(((Number(it.qty)||0)*(Number(it.rate)||0)).toFixed(2),amountX+cols[4]-2,top+5,8,{align:'right'});
+  text((Number(it.qty)||0)+' pc',qx+cols[2]/2,top+3.8,8,{align:'center'});
+  text((Number(it.rate)||0).toFixed(2),rateX+cols[3]/2,top+3.8,8,{align:'center'});
+  doc.setFont('helvetica','bold');text(((Number(it.qty)||0)*(Number(it.rate)||0)).toFixed(2),amountX+cols[4]-2,top+3.8,8,{align:'right'});
  });
  doc.setDrawColor(...lineColor);doc.setLineWidth(.4);doc.rect(left,tableTop,width,headH+bodyH,'S');
  y=tableBottom+4;
