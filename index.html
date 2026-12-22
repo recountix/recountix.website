@@ -750,9 +750,57 @@ function shareBillWhatsAppTextOnly(id){const b=bills.find(x=>x.id===id);if(!b)re
 function shareCustomerWhatsApp(){const p=currentCustomer();if(!p)return;shareWhatsApp(p.phone,'Hello '+p.name+', thank you for being our customer at '+(cfg.shop||'our shop')+'. Your total purchase with us is '+cash(p.total)+'.')}
 function initFY(){const years=createdFinancialYears();saveCreatedFinancialYears(years);if(!years.includes(activeFY))activeFY=years[0]||INITIAL_FY;localStorage.setItem('billing_active_fy',activeFY);$('fy').innerHTML='<option value="all">All years</option>'+years.map(x=>'<option value="'+x+'">'+x+'</option>').join('');$('fy').value=activeFY;if($('settingsFY')){$('settingsFY').innerHTML=years.map(x=>'<option value="'+x+'">'+x+'</option>').join('');$('settingsFY').value=activeFY}updateFYDateBounds();updateFYCreateControl()}
 function clearF(){$('fy').value='all';$('from').value=$('to').value=$('search').value='';render()}
-async function del(id){if(!hasPermission('delete_invoice')){alert('You do not have permission to delete invoices.');return}const bill=bills.find(b=>b.id===id);if(!bill)return;if(!confirm('Move invoice '+(bill.no||'')+' to Deleted Invoices? Admin can restore it later.'))return;if(currentUser&&isUuid(id)){const {data,error}=await sb.rpc('soft_delete_invoice',{p_invoice_id:id});if(error){alert('Could not move invoice to Trash: '+error.message);return}if(data!==true){alert('Invoice was not found or is already in Trash.');return}}bill.deleted_at=new Date().toISOString();localStorage.setItem('billing_bills',JSON.stringify(bills));render()}
-function renderTrash(){const panel=$('invoiceTrashPanel');if(!panel)return;const admin=isAdminUser();panel.style.display=admin?'block':'none';if(!admin)return;const deleted=bills.filter(b=>!!b.deleted_at).sort((a,b)=>String(b.deleted_at).localeCompare(String(a.deleted_at)));$('deletedHistoryRows').innerHTML=deleted.map(b=>'<tr><td>'+esc(b.no)+'</td><td>'+esc(formatDateDMY(b.date))+'</td><td>'+esc(b.cust)+'</td><td>'+cash(b.total)+'</td><td>'+esc(new Date(b.deleted_at).toLocaleString('en-IN'))+'</td><td><button onclick="restoreDeletedInvoice(\''+b.id+'\')">Restore</button></td></tr>').join('')||'<tr><td colspan="6">Trash is empty.</td></tr>';$('trashSummary').textContent=deleted.length+' deleted invoices'}
-async function restoreDeletedInvoice(id){if(!isAdminUser()){alert('Only Admin can restore deleted invoices.');return}const bill=bills.find(b=>b.id===id&&b.deleted_at);if(!bill)return;if(!confirm('Restore invoice '+(bill.no||'')+'? It will return to Invoice History with its original details.'))return;if(currentUser&&isUuid(id)){const {data,error}=await sb.rpc('restore_invoice',{p_invoice_id:id});if(error){alert('Could not restore invoice: '+error.message);return}if(data!==true){alert('Invoice could not be restored.');return}}bill.deleted_at=null;localStorage.setItem('billing_bills',JSON.stringify(bills));render()}
+async function del(id){
+ if(!hasPermission('delete_invoice')){alert('You do not have permission to delete invoices.');return}
+ const bill=bills.find(b=>b.id===id&&!b.deleted_at);if(!bill)return;
+ if(!confirm('Move invoice '+(bill.no||'')+' to Deleted Invoices? Only the main Admin can view and restore it.'))return;
+ if(!currentUser||!isUuid(id)){alert('This invoice is not linked to the cloud. Refresh your account and try again.');return}
+ try{
+  const {data,error}=await sb.rpc('soft_delete_invoice',{p_invoice_id:id});
+  if(error)throw error;
+  if(data!==true){alert('Invoice was not moved to Trash. It may already be deleted or you may not have permission.');return}
+  bill.deleted_at=new Date().toISOString();
+  localStorage.setItem('billing_bills',JSON.stringify(bills));
+  render();
+ }catch(error){alert('Could not move invoice to Trash: '+(error.message||error))}
+}
+let deletedTrashRows=[],trashLoadSequence=0;
+async function renderTrash(){
+ const panel=$('invoiceTrashPanel');if(!panel)return;
+ const admin=isAdminUser();panel.style.display=admin?'block':'none';if(!admin)return;
+ const sequence=++trashLoadSequence,tbody=$('deletedHistoryRows'),summary=$('trashSummary');
+ tbody.innerHTML='<tr><td colspan="6">Loading deleted invoices…</td></tr>';summary.textContent='';
+ try{
+  const {data,error}=await sb.rpc('list_deleted_invoices');
+  if(error)throw error;
+  if(sequence!==trashLoadSequence)return;
+  deletedTrashRows=Array.isArray(data)?data:[];
+  tbody.innerHTML=deletedTrashRows.map(row=>{
+   const b=row.invoice_data||{};
+   return '<tr><td>'+esc(b.no||b.invoice_number||'—')+'</td><td>'+esc(formatDateDMY(b.date||b.invoice_date||''))+'</td><td>'+esc(b.cust||b.customer_name||'')+'</td><td>'+cash(b.total)+'</td><td>'+esc(b.deleted_at?new Date(b.deleted_at).toLocaleString('en-IN'):'—')+'</td><td><button onclick="restoreDeletedInvoice(\\''+row.invoice_id+'\\')">Restore</button></td></tr>';
+  }).join('')||'<tr><td colspan="6">Trash is empty.</td></tr>';
+  summary.textContent=deletedTrashRows.length+' deleted invoices';
+ }catch(error){
+  if(sequence!==trashLoadSequence)return;
+  deletedTrashRows=[];tbody.innerHTML='<tr><td colspan="6">Could not load Trash: '+esc(error.message||'Unknown error')+'</td></tr>';summary.textContent='Please refresh or contact the administrator.';
+ }
+}
+async function restoreDeletedInvoice(id){
+ if(!isAdminUser()){alert('Only the main Admin can restore deleted invoices.');return}
+ const row=deletedTrashRows.find(x=>x.invoice_id===id);if(!row)return;
+ const b=row.invoice_data||{};
+ if(!confirm('Restore invoice '+(b.no||b.invoice_number||'')+'? It will return to the original user’s Invoice History.'))return;
+ try{
+  const {data,error}=await sb.rpc('restore_invoice',{p_invoice_id:id});
+  if(error)throw error;
+  if(data!==true){alert('Invoice could not be restored. It may already have been restored.');return}
+  const local=bills.find(x=>x.id===id);if(local)local.deleted_at=null;
+  localStorage.setItem('billing_bills',JSON.stringify(bills));
+  deletedTrashRows=deletedTrashRows.filter(x=>x.invoice_id!==id);
+  await renderTrash();render();
+  alert('Invoice restored successfully.');
+ }catch(error){alert('Could not restore invoice: '+(error.message||error))}
+}
 function printSaved(id){openBill(id);printBill()}
 function renderInvoiceOriginal(b){let rows=b.items.map((x,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(x.desc)+'</td><td>'+esc(x.serial||'—')+'</td><td style="text-align:center">'+esc(x.warranty||'—')+'</td><td style="text-align:right">'+cash(x.rate)+'</td><td style="text-align:center">'+x.qty+'</td><td style="text-align:right">'+cash(x.qty*x.rate)+'</td></tr>').join('');let d=new Date(b.date+'T12:00:00'),dateText=isNaN(d)?b.date:d.toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'});let amountWords=b.words||'Amount in words not entered';$('print').innerHTML='<div class="invoice-top"><div class="logo-brand">'+(cfg.shopLogo?'<img src="'+cfg.shopLogo+'" style="width:76px;height:76px;object-fit:contain" alt="Shop logo">':'<div class="kc-mark">KC</div>')+'<div><h1>'+esc(cfg.shop||'Krishna Computer')+'</h1><div class="brand-sub">Sales • Service • Support</div><div class="contact">☎ '+esc(cfg.shopPhone||'')+(cfg.shopEmail?'<br>✉ '+esc(cfg.shopEmail):'')+'<br>⌖ '+esc(cfg.shopAddress||'')+'</div></div></div><div style="font-size:10pt;font-weight:bold;color:#174d85;text-align:right">COMPUTER<br>SALES & SERVICE</div></div><div class="invoice-title"><div class="inv-meta"><b>Invoice No.:</b> '+esc(b.no)+'<br><b>Date:</b> '+esc(dateText)+'</div><div class="memo-pill">'+esc(b.type)+'<small>(Non-GST)</small></div><div class="inv-meta right"><b>Validity:</b> —</div></div><div class="customer"><div class="customer-head">♟ Customer Details</div><div class="customer-body"><b>Name:</b> '+esc(b.cust)+'<br><b>Phone:</b> '+esc(b.phone||'—')+'<br><b>Address:</b> '+esc(b.address||'—')+'</div></div><table><thead><tr><th>Sr.</th><th>Item Description</th><th>Serial Number</th><th>Warranty</th><th>Rate (₹)</th><th>Qty</th><th>Amount (₹)</th></tr></thead><tbody>'+rows+'</tbody></table><table class="totals"><tbody><tr><td>Sub Total:</td><td>'+cash(b.total)+'</td></tr><tr class="grand"><td>Total Amount:</td><td>'+cash(b.total)+'</td></tr></tbody></table><div class="words-band">₹ &nbsp; Amount in Words:<span>'+esc(amountWords)+'</span></div><div class="bottom"><div><div class="terms-title">Terms & Conditions</div><div class="terms">'+esc(b.terms||cfg.defaultTerms)+'</div><div class="note-line"><b>Note:</b> '+esc(b.memo||'—')+'</div></div><div><div style="text-align:center;font-size:11pt;color:#174d85;font-weight:bold;margin-top:28px">Thank You!<br><span style="font-size:9pt;color:#222;font-weight:normal">Visit Again…</span></div><div class="signature"><span>Authorized Signature</span></div></div></div><div class="footer">For Support: '+esc(cfg.shopPhone||'')+' &nbsp; | &nbsp; '+esc(cfg.shop||'Krishna Computer')+'</div>'}
 async function printBill(){const b=billObj();if(!b.cust){alert('Enter customer name first.');return}try{const blob=await makeInvoicePdfBlob(b);if(!blob||blob.size<1000)throw new Error('PDF could not be generated.');const url=URL.createObjectURL(blob),w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.download='Invoice-'+(b.no||'bill')+'.pdf';a.click()}setTimeout(()=>URL.revokeObjectURL(url),120000)}catch(e){alert('Could not prepare invoice: '+(e.message||e))}}
