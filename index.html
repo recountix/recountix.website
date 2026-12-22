@@ -777,7 +777,7 @@ async function renderTrash(){
   deletedTrashRows=Array.isArray(data)?data:[];
   tbody.innerHTML=deletedTrashRows.map(row=>{
    const b=row.invoice_data||{};
-   return '<tr><td>'+esc(b.no||b.invoice_number||'—')+'</td><td>'+esc(formatDateDMY(b.date||b.invoice_date||''))+'</td><td>'+esc(b.cust||b.customer_name||'')+'</td><td>'+cash(b.total)+'</td><td>'+esc(b.deleted_at?new Date(b.deleted_at).toLocaleString('en-IN'):'—')+'</td><td><button onclick="restoreDeletedInvoice(\\''+row.invoice_id+'\\')">Restore</button></td></tr>';
+   return '<tr><td>'+esc(b.no||b.invoice_number||'—')+'</td><td>'+esc(formatDateDMY(b.date||b.invoice_date||''))+'</td><td>'+esc(b.cust||b.customer_name||'')+'</td><td>'+cash(b.total)+'</td><td>'+esc(b.deleted_at?new Date(b.deleted_at).toLocaleString('en-IN'):'—')+'</td><td><button onclick="restoreDeletedInvoice(\''+row.invoice_id+'\')">Restore</button></td></tr>';
   }).join('')||'<tr><td colspan="6">Trash is empty.</td></tr>';
   summary.textContent=deletedTrashRows.length+' deleted invoices';
  }catch(error){
