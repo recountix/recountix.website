@@ -567,7 +567,9 @@ async function loadCloud(){
  const {data,error}=await sb.from('invoices').select('*').eq('user_id',currentUser.id).order('invoice_date',{ascending:false});
  if(error){alert('Could not load cloud invoices: '+error.message);return}
  const local=JSON.parse(localStorage.getItem('billing_bills')||'[]');
- const map=new Map();[...(data||[]).map(r=>({...r.invoice_data,id:r.id})),...local].forEach(b=>{if(b&&b.id)map.set(b.id,b)});
+ // Cloud is the source of truth for invoices already synced; retain local-only drafts for recovery.
+ const map=new Map();local.forEach(b=>{if(b&&b.id)map.set(b.id,b)});
+ (data||[]).forEach(r=>{if(r&&r.id)map.set(r.id,{...(r.invoice_data||{}),id:r.id})});
  const cloudDeleted=new Map((data||[]).map(r=>[r.id,r.invoice_data?.deleted_at||null]));
  bills=[...map.values()].map(b=>cloudDeleted.has(b.id)?({...b,deleted_at:cloudDeleted.get(b.id)||null}):b);
  localStorage.setItem('billing_bills',JSON.stringify(bills));
@@ -1100,7 +1102,26 @@ function updateShopHeader(){const name=cfg.shop||'Computer Shop Billing CRM';$('
 function persistShopSettings(){localStorage.setItem('billing_settings',JSON.stringify(cfg));updateShopHeader()}
 async function saveSettings(){if(!hasPermission('manage_shop_settings')){alert('You do not have permission to change shop settings.');return}['shop','shopPhone','shopAddress','shopEmail','prefix','defaultTerms'].forEach(k=>cfg[k]=$(k).value.trim());if(!cfg.shop)cfg.shop='Krishna Computer';if($('settingsFY'))setActiveFY($('settingsFY').value);delete cfg.shopGstin;persistShopSettings();if(!edit)$('terms').value=cfg.defaultTerms;try{await syncShopProfile();alert('Shop profile saved and synced to your other devices.')}catch(error){alert('Shop profile saved on this device, but cloud sync failed: '+error.message)}}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({bills,settings:cfg},null,2)],{type:'application/json'}));a.download='billing-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.bills))throw Error('Invalid backup');if(confirm('Replace existing bills with backup?')){bills=d.bills;cfg=d.settings||cfg;saveData();localStorage.setItem('billing_settings',JSON.stringify(cfg));initFY();render();alert('Imported')}}catch(x){alert(x.message)}};r.readAsText(f);e.target.value=''}
+function restore(e){
+ let f=e.target.files&&e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onerror=()=>alert('Backup file could not be read. Existing invoices were not changed.');
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!d||!Array.isArray(d.bills))throw Error('Invalid backup file.');
+   const existing=new Set(bills.map(b=>String(b.id||'')));
+   const additions=d.bills.filter(b=>b&&b.id&&!existing.has(String(b.id)));
+   if(!additions.length){alert('No new invoices found. Existing data was left unchanged.');return}
+   if(!confirm('Import '+additions.length+' new invoice(s)? Existing invoices will NOT be replaced or deleted.'))return;
+   bills=[...bills,...additions];
+   saveData();initFY();render();
+   alert(additions.length+' new invoice(s) imported. Existing invoices were preserved.');
+  }catch(x){alert(x.message||'Backup import failed. Existing invoices were not changed.')}
+  finally{e.target.value=''}
+ };
+ r.readAsText(f)
+}
 // Authentication UI listeners are registered before Supabase initialization.
 updateShopHeader();$('date').value=today();$('terms').value=cfg.defaultTerms;initFY();$('appShell').classList.add('hidden');if(localStorage.getItem('crm_login_theme')==='dark')document.body.classList.add('auth-dark');showLogin();if(passwordRecoveryMode)showPasswordRecovery();const navEntry=performance.getEntriesByType('navigation')[0];if(navEntry?.type==='reload'){sessionStorage.removeItem('krishna-computer-auth-v1');localStorage.removeItem('krishna-computer-auth-v1')}sb.auth.getSession().then(({data})=>{if(data.session?.user&&!passwordRecoveryMode)authReady(data.session.user)});
 </script></body></html>
