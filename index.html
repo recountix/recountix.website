@@ -550,7 +550,7 @@ let currentPermissions={create_bill:true,edit_invoice:true,delete_invoice:true,m
 function hasPermission(key){return isAdminUser()||currentPermissions[key]===true}
 function applyPermissionVisibility(){[['btab',hasPermission('create_bill')||hasPermission('edit_invoice')||hasPermission('view_payments_reports')],['htab',hasPermission('view_payments_reports')],['ctab',hasPermission('manage_customers')],['stab',hasPermission('manage_shop_settings')],['userstab',hasPermission('manage_users')]].forEach(([id,allowed])=>$(id)?.classList.toggle('hidden',!allowed))}
 const $=id=>document.getElementById(id),cash=n=>'₹'+(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let bills=[],cfg=JSON.parse(localStorage.getItem('billing_settings')||'null')||{shop:'Krishna Computer',shopPhone:'',shopAddress:'',shopEmail:'',shopLogo:'',prefix:'CM',defaultTerms:'1. Goods once sold will not be taken back.\n2. Warranty as per manufacturer policy.\n3. Keep this memo for warranty claims.'},edit=null;
+let bills=[],pendingCloudSyncIds=new Set(),cfg=JSON.parse(localStorage.getItem('billing_settings')||'null')||{shop:'Krishna Computer',shopPhone:'',shopAddress:'',shopEmail:'',shopLogo:'',prefix:'CM',defaultTerms:'1. Goods once sold will not be taken back.\n2. Warranty as per manufacturer policy.\n3. Keep this memo for warranty claims.'},edit=null;
 if(!String(cfg.shop||'').trim())cfg.shop='Krishna Computer';
 function saveData(){localStorage.setItem('billing_bills',JSON.stringify(bills))}
 function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''))}
@@ -740,7 +740,7 @@ function calcOriginal(){let total=0;[...$('items').rows].forEach((r,i)=>{r.cells
 function freshOriginal(){edit=null;['cust','phone','address','words','memo'].forEach(x=>$(x).value='');$('date').value=fy(today())===activeFY?today():fyStartDate(activeFY);$('no').value=nextNo();$('type').value='Cash Memo';$('terms').value=cfg.defaultTerms;$('items').innerHTML='';add()}
 function billObjOriginal(){let it=lines();return {id:edit||crypto.randomUUID(),no:$('no').value||nextNo(),date:$('date').value||today(),type:$('type').value,cust:$('cust').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),items:it,total:it.reduce((s,x)=>s+x.qty*x.rate,0),words:$('words').value,memo:$('memo').value,terms:$('terms').value}}
 async function save(){
- if(edit?!hasPermission('edit_invoice'):!hasPermission('create_bill')){alert('You do not have permission to '+(edit?'edit invoices.':'create bills.'));return}
+ if(edit?(!hasPermission('edit_invoice')&&!pendingCloudSyncIds.has(edit)):!hasPermission('create_bill')){alert('You do not have permission to '+(edit?'edit invoices.':'create bills.'));return}
  const b=billObj();b.no=String($('no').value||'').trim();
  if(!b.no){alert('Enter an invoice number, e.g. K-411.');$('no').focus();return}
  if(fy(b.date)!==activeFY){alert('Bill date must be within the selected Financial Year '+activeFY+'.');return}
@@ -749,8 +749,8 @@ async function save(){
  if(bills.some(x=>x.id!==b.id&&!x.deleted_at&&fy(x.date)===fy(b.date)&&String(x.no||'').trim().toLowerCase()===b.no.toLowerCase())){alert('This invoice number already exists in '+fy(b.date)+'. Enter a different number.');$('no').focus();return}
  const i=bills.findIndex(x=>x.id===b.id);if(i<0)bills.unshift(b);else bills[i]=b;
  saveData();edit=b.id;
- try{await cloudSaveBill(b);alert('Bill saved and synced to cloud.')}
- catch(error){alert('Bill saved on this device, but cloud sync failed: '+(error.message||error)+'\\nPlease keep this page open and try Save bill again.')}
+ try{await cloudSaveBill(b);pendingCloudSyncIds.delete(b.id);alert('Bill saved and synced to cloud.')}
+ catch(error){pendingCloudSyncIds.add(b.id);alert('Bill saved on this device, but cloud sync failed: '+(error.message||error)+'\\nPlease keep this page open and try Save bill again.')}
 }
 function openBillOriginal(id){let b=bills.find(x=>x.id===id);if(!b)return;edit=id;activeFY=fy(b.date);localStorage.setItem('billing_active_fy',activeFY);if($('activeFY'))$('activeFY').value=activeFY;tab('bill');$('no').value=b.no;$('date').value=b.date;$('type').value=b.type;$('cust').value=b.cust;$('phone').value=b.phone;$('address').value=b.address;$('words').value=b.words||'';$('memo').value=b.memo||'';$('terms').value=b.terms||cfg.defaultTerms;$('items').innerHTML='';b.items.forEach(add);calc()}
 function render(){let f=$('fy').value,q=$('search').value.toLowerCase(),from=$('from').value,to=$('to').value;let arr=bills.filter(b=>!b.deleted_at&&(f==='all'||fy(b.date)===f)&&(!from||b.date>=from)&&(!to||b.date<=to)&&(!q||(b.cust+' '+b.phone).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));$('historyRows').innerHTML=arr.map(b=>'<tr><td>'+esc(b.no)+'</td><td>'+esc(formatDateDMY(b.date))+'</td><td>'+esc(b.cust)+'<br>'+esc(b.phone)+'</td><td>'+esc(b.type)+'</td><td>'+cash(b.total)+'</td><td><button onclick="openBill(\''+b.id+'\')">Open</button> <button class="secondary" onclick="printSaved(\''+b.id+'\')">Print</button> <button class="secondary" onclick="shareBillWhatsApp(\''+b.id+'\')">WhatsApp</button> '+(hasPermission('delete_invoice')?'<button class="danger" onclick="del(\''+b.id+'\')">Delete</button>':'')+'</td></tr>').join('')||'<tr><td colspan="6">No bills found.</td></tr>';$('summary').textContent=arr.length+' bills · '+cash(arr.reduce((s,b)=>s+b.total,0));renderTrash()}
